@@ -1,0 +1,19 @@
+# Core dependencies for Building Energy Management Streamlit App
+# Install with: pip install -r requirements.txt
+
+# Streamlit framework
+streamlit>=1.28.0
+
+# Data processing
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Visualization
+plotly>=5.17.0
+
+# Deep Learning & RL (for loading real trained models)
+torch>=2.0.0
+stable-baselines3>=2.0.0
+
+# Optional: For CityLearn environment integration (uncomment if needed)
+# citylearn>=1.8.0

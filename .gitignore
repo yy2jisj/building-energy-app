@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models - only exclude large MARLISA model
+saved_models/comfort_marlisa.pth
+*.pt
+*.h5
+
+# Data files
+*.csv
+*.xlsx
+*.zip
