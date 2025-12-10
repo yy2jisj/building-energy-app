@@ -6,21 +6,20 @@ Loads trained models and provides prediction interface
 import numpy as np
 from typing import Dict, List
 import config
-from models.model_loader import initialize_models, predict_with_sac, predict_with_dqn, predict_with_marlisa
+from models.model_loader import initialize_models, predict_with_sac, predict_with_dqn
 
 # ============================================================================
 # LOAD REAL MODELS AT STARTUP
 # ============================================================================
 print("Loading trained models...")
-_sac_model, _dqn_agent, _marlisa_agent = initialize_models()
+_sac_model, _dqn_agent = initialize_models()
 
-if _sac_model is None or _dqn_agent is None or _marlisa_agent is None:
+if _sac_model is None or _dqn_agent is None:
     raise RuntimeError(
         "Failed to load trained models! Please ensure:\n"
         "1. SAC model exists at: ../saved_models/sac_model.pth\n"
         "2. DQN model exists at: ../saved_models/dqn_citylearn.pth\n"
-        "3. MARLISA model exists at: ../saved_models/comfort_marlisa.pth\n"
-        "4. Models are compatible with the architecture"
+        "3. Models are compatible with the architecture"
     )
 
 
@@ -306,44 +305,6 @@ def predict_dqn(user_inputs: Dict) -> Dict:
         'buildings': buildings,
         'comfort_gap': comfort_gap,
         'insight': f"Trained DQN model - Selected discrete action level {action_index + 1}/5 based on Q-values"
-    }
-
-
-def predict_marlisa(user_inputs: Dict) -> Dict:
-    """
-    MARLISA: Multi-agent coordination using real trained model
-
-    Args:
-        user_inputs: Dictionary with user's building parameters
-
-    Returns:
-        Dictionary with actions and metadata
-    """
-    # Generate all 5 buildings
-    buildings = generate_neighbor_buildings(user_inputs)
-
-    # Calculate comfort gap for user's building
-    comfort_gap = user_inputs['indoor_temp'] - user_inputs['setpoint']
-
-    # Convert buildings to MARLISA observation vectors (32 features each)
-    observations = buildings_to_marlisa_observations(buildings)
-
-    # Get prediction from real MARLISA model (for all buildings)
-    actions = predict_with_marlisa(_marlisa_agent, observations, building_idx=0)
-
-    # Extract actions (cooling, battery, dhw) for user's building
-    cooling = float(np.clip(actions[0], -1.0, 1.0))
-    battery = float(np.clip(actions[1], -1.0, 1.0))
-    dhw = float(np.clip(actions[2], -1.0, 1.0))
-
-    return {
-        'cooling': cooling,
-        'battery': battery,
-        'dhw': dhw,
-        'algorithm': 'MARLISA',
-        'buildings': buildings,
-        'comfort_gap': comfort_gap,
-        'insight': f"Comfort-aware MARLISA - Multi-agent coordination prioritizing {abs(comfort_gap):.1f}°C comfort gap with 70% comfort weight"
     }
 
 

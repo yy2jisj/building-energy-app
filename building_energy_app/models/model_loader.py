@@ -351,13 +351,12 @@ def predict_with_marlisa(marlisa_agent, observations, building_idx=0):
 # ============================================================================
 
 def initialize_models():
-    """Initialize all three models at startup"""
+    """Initialize SAC and DQN models at startup"""
     try:
         sac_model = load_sac_model()
         dqn_agent = load_dqn_model()
-        marlisa_agent = load_marlisa_model()
         print("[OK] All models loaded successfully!")
-        return sac_model, dqn_agent, marlisa_agent
+        return sac_model, dqn_agent
     except Exception as e:
         print(f"[WARNING] Could not load models: {str(e)}")
-        return None, None, None
+        return None, None
